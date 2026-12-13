@@ -1,7 +1,7 @@
 
+import { randomUUID } from "node:crypto";
 import Product from "../models/Product.js";
 
-// GET: obtener todos los productos con posibilidad de filtrarlos.
 const getAllProducts = async (req, res, next) => {
   try {
     const filtrosPermitidos = {
@@ -68,17 +68,16 @@ const getAllProducts = async (req, res, next) => {
       "fecha_creacion.date": -1,
     });
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       count: products.length,
       data: products,
     });
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 
-// GET: buscar un producto por ID.
 const getProductById = async (req, res, next) => {
   try {
     const product = await Product.findById(req.params.id);
@@ -90,37 +89,49 @@ const getProductById = async (req, res, next) => {
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       data: product,
     });
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 
-// POST: crear un producto.
 const createProduct = async (req, res, next) => {
   try {
-    const newProduct = await Product.create(req.body);
+    const identificador = randomUUID();
 
-    res.status(201).json({
+    const datosProducto = {
+      ...req.body,
+      _id: identificador,
+      id: identificador,
+      fecha_creacion: {
+        date: new Date(),
+      },
+    };
+
+    const newProduct = await Product.create(datosProducto);
+
+    return res.status(201).json({
       success: true,
       message: "Producto creado correctamente",
       data: newProduct,
     });
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 
-// PUT: actualizar un producto.
 const updateProduct = async (req, res, next) => {
   try {
     const updatedProduct = await Product.findByIdAndUpdate(
       req.params.id,
       req.body,
-      { new: true, runValidators: true }
+      {
+        new: true,
+        runValidators: true,
+      }
     );
 
     if (!updatedProduct) {
@@ -130,17 +141,16 @@ const updateProduct = async (req, res, next) => {
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Producto actualizado correctamente",
       data: updatedProduct,
     });
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 
-// DELETE: eliminar un producto.
 const deleteProduct = async (req, res, next) => {
   try {
     const deletedProduct = await Product.findByIdAndDelete(req.params.id);
@@ -152,13 +162,13 @@ const deleteProduct = async (req, res, next) => {
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Producto eliminado correctamente",
       data: deletedProduct,
     });
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 
