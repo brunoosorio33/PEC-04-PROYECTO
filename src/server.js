@@ -33,15 +33,19 @@ app.use(async (req, res, next) => {
   }
 });
 
+// Ruta principal: prueba de versión desplegada
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
-    message: "API Archive Coffee funcionando correctamente",
+    message: "BACKEND ARCHIVE COFFEE NUEVO",
+    version: "PRUEBA-1",
   });
 });
 
+// Rutas de productos
 app.use("/api/products", productRoutes);
 
+// Gestión de errores
 app.use(notFound);
 app.use(errorHandler);
 
