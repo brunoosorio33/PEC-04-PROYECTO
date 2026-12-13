@@ -3,10 +3,15 @@ import mongoose from "mongoose";
 
 const productSchema = new mongoose.Schema(
   {
+    _id: {
+      type: String,
+      required: true,
+    },
+
     id: {
       type: String,
+      required: true,
       unique: true,
-      sparse: true,
     },
 
     nombre: {
@@ -65,6 +70,7 @@ const productSchema = new mongoose.Schema(
     fecha_creacion: {
       date: {
         type: Date,
+        required: true,
         default: Date.now,
       },
     },
@@ -76,6 +82,7 @@ const productSchema = new mongoose.Schema(
     },
   },
   {
+    id: false,
     versionKey: false,
     collection: "products",
   }

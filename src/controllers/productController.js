@@ -2,18 +2,6 @@
 import { randomUUID } from "node:crypto";
 import Product from "../models/Product.js";
 
-// Comprobamos qué controlador y modelo está cargando Express.
-console.log("========== CONTROLADOR DE PRODUCTOS ==========");
-console.log("CONTROLADOR CARGADO:", import.meta.url);
-
-// Comprobamos las validaciones que tiene registradas Mongoose.
-console.log("VALIDACIONES DEL MODELO:", {
-  id: Product.schema.path("id")?.isRequired,
-  _id: Product.schema.path("_id")?.isRequired,
-  fecha: Product.schema.path("fecha_creacion.date")?.isRequired,
-  usuario: Product.schema.path("usuario_creador_id")?.isRequired,
-});
-
 // GET: obtener todos los productos con posibilidad de filtrarlos.
 const getAllProducts = async (req, res, next) => {
   try {
@@ -38,7 +26,6 @@ const getAllProducts = async (req, res, next) => {
         });
       }
 
-      // Comprobamos los filtros de tipo texto.
       if (filtrosPermitidos[campo] === "texto") {
         if (typeof valor !== "string" || !valor.trim()) {
           return res.status(400).json({
@@ -53,7 +40,6 @@ const getAllProducts = async (req, res, next) => {
         };
       }
 
-      // Comprobamos los filtros de tipo número.
       if (filtrosPermitidos[campo] === "numero") {
         const numero = Number(valor);
 
@@ -67,7 +53,6 @@ const getAllProducts = async (req, res, next) => {
         filtros[campo] = numero;
       }
 
-      // Comprobamos los filtros de tipo booleano.
       if (filtrosPermitidos[campo] === "booleano") {
         if (valor !== "true" && valor !== "false") {
           return res.status(400).json({
@@ -118,13 +103,10 @@ const getProductById = async (req, res, next) => {
 // POST: crear un producto.
 const createProduct = async (req, res, next) => {
   try {
-    console.log("========== PRUEBA DE CREACIÓN ==========");
-    console.log("Controlador utilizado:", import.meta.url);
-
-    // Generamos un identificador único para el nuevo café.
+    // Generamos un identificador único.
     const identificador = randomUUID();
 
-    // Preparamos los datos recibidos del formulario.
+    // Preparamos los datos del nuevo producto.
     const datosProducto = {
       ...req.body,
       _id: identificador,
@@ -134,16 +116,7 @@ const createProduct = async (req, res, next) => {
       },
     };
 
-    // Comprobamos que los campos se han preparado correctamente.
-    console.log("Campos preparados:", Object.keys(datosProducto));
-    console.log("Identificador generado:", identificador);
-    console.log("Fecha preparada:", datosProducto.fecha_creacion);
-    console.log(
-      "Usuario creador obligatorio:",
-      Product.schema.path("usuario_creador_id")?.isRequired
-    );
-
-    // Guardamos el nuevo café en MongoDB.
+    // Guardamos el producto en MongoDB.
     const newProduct = await Product.create(datosProducto);
 
     res.status(201).json({
@@ -163,7 +136,10 @@ const updateProduct = async (req, res, next) => {
     const updatedProduct = await Product.findByIdAndUpdate(
       req.params.id,
       req.body,
-      { new: true, runValidators: true }
+      {
+        new: true,
+        runValidators: true,
+      }
     );
 
     if (!updatedProduct) {
@@ -186,7 +162,9 @@ const updateProduct = async (req, res, next) => {
 // DELETE: eliminar un producto.
 const deleteProduct = async (req, res, next) => {
   try {
-    const deletedProduct = await Product.findByIdAndDelete(req.params.id);
+    const deletedProduct = await Product.findByIdAndDelete(
+      req.params.id
+    );
 
     if (!deletedProduct) {
       return res.status(404).json({
@@ -205,7 +183,7 @@ const deleteProduct = async (req, res, next) => {
   }
 };
 
-// Exportamos las funciones para utilizarlas en las rutas.
+// Exportamos las funciones.
 export {
   getAllProducts,
   getProductById,
