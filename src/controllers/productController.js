@@ -127,6 +127,7 @@ const getProductById = async (req, res, next) => {
 
 const createProduct = async (req, res, next) => {
   try {
+    console.log("PRUEBA: CONTROLADOR CREATE PRODUCT EJECUTADO");
     console.log("========== PRUEBA DE CREACIÓN ==========");
 
     console.log("Controlador utilizado:", import.meta.url);
