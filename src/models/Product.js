@@ -3,14 +3,10 @@ import mongoose from "mongoose";
 
 const productSchema = new mongoose.Schema(
   {
-    _id: {
-      type: String,
-      required: true,
-    },
-
     id: {
       type: String,
-      required: true,
+      unique: true,
+      sparse: true,
     },
 
     nombre: {
@@ -69,11 +65,10 @@ const productSchema = new mongoose.Schema(
     fecha_creacion: {
       date: {
         type: Date,
-        required: true,
+        default: Date.now,
       },
     },
 
-    // Este campo será opcional hasta incorporar la autenticación.
     usuario_creador_id: {
       type: String,
       required: false,
@@ -81,13 +76,11 @@ const productSchema = new mongoose.Schema(
     },
   },
   {
-    id: false,
     versionKey: false,
     collection: "products",
   }
 );
 
-// Creamos el modelo asociado a la colección products.
 const Product = mongoose.model("Product", productSchema);
 
 export default Product;
