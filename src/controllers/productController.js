@@ -1,26 +1,7 @@
 
-import { randomUUID } from "node:crypto";
 import Product from "../models/Product.js";
 
-// ==========================================
-// DIAGNÓSTICO DEL MODELO
-// ==========================================
-
-console.log("========== MODELO CARGADO ==========");
-console.log("Controlador:", import.meta.url);
-console.log("Modelo:", Product.modelName);
-
-console.log("REQUISITOS:", {
-  _id: Product.schema.path("_id")?.isRequired,
-  id: Product.schema.path("id")?.isRequired,
-  fecha: Product.schema.path("fecha_creacion.date")?.isRequired,
-  usuario: Product.schema.path("usuario_creador_id")?.isRequired,
-});
-
-// ==========================================
-// GET: OBTENER TODOS LOS PRODUCTOS
-// ==========================================
-
+// GET: obtener todos los productos con posibilidad de filtrarlos.
 const getAllProducts = async (req, res, next) => {
   try {
     const filtrosPermitidos = {
@@ -97,10 +78,7 @@ const getAllProducts = async (req, res, next) => {
   }
 };
 
-// ==========================================
-// GET: BUSCAR PRODUCTO POR ID
-// ==========================================
-
+// GET: buscar un producto por ID.
 const getProductById = async (req, res, next) => {
   try {
     const product = await Product.findById(req.params.id);
@@ -121,83 +99,28 @@ const getProductById = async (req, res, next) => {
   }
 };
 
-// ==========================================
-// POST: CREAR PRODUCTO
-// ==========================================
-
+// POST: crear un producto.
 const createProduct = async (req, res, next) => {
   try {
-    console.log("PRUEBA: CONTROLADOR CREATE PRODUCT EJECUTADO");
-    console.log("========== PRUEBA DE CREACIÓN ==========");
-
-    console.log("Controlador utilizado:", import.meta.url);
-
-    // Generar identificador único
-    const identificador = randomUUID();
-
-    // Preparar los datos del producto
-    const datosProducto = {
-      ...req.body,
-      _id: identificador,
-      id: identificador,
-      fecha_creacion: {
-        date: new Date(),
-      },
-    };
-
-    console.log("DATOS RECIBIDOS:", req.body);
-    console.log("DATOS PREPARADOS:", datosProducto);
-
-    // Comprobar los requisitos del modelo
-    const productoTemporal = new Product(datosProducto);
-
-    const errorValidacion = productoTemporal.validateSync();
-
-    console.log("RESULTADO DE VALIDACIÓN:", errorValidacion || "VALIDACIÓN CORRECTA");
-
-    console.log("REQUISITOS ACTUALES:", {
-      _id: Product.schema.path("_id")?.isRequired,
-      id: Product.schema.path("id")?.isRequired,
-      fecha: Product.schema.path("fecha_creacion.date")?.isRequired,
-      usuario: Product.schema.path("usuario_creador_id")?.isRequired,
-    });
-
-    // Si hay errores de validación, devolverlos
-    if (errorValidacion) {
-      return res.status(400).json({
-        success: false,
-        message: "Error de validación del producto",
-        error: errorValidacion.message,
-      });
-    }
-
-    // Guardar en MongoDB
-    const newProduct = await Product.create(datosProducto);
+    const newProduct = await Product.create(req.body);
 
     res.status(201).json({
       success: true,
-      message: "Café creado correctamente",
+      message: "Producto creado correctamente",
       data: newProduct,
     });
   } catch (error) {
-    console.error("ERROR AL CREAR EL CAFÉ:", error);
     next(error);
   }
 };
 
-// ==========================================
-// PUT: ACTUALIZAR PRODUCTO
-// ==========================================
-
+// PUT: actualizar un producto.
 const updateProduct = async (req, res, next) => {
   try {
     const updatedProduct = await Product.findByIdAndUpdate(
       req.params.id,
       req.body,
-      {
-        new: true,
-        runValidators: true,
-      }
+      { new: true, runValidators: true }
     );
 
     if (!updatedProduct) {
@@ -217,15 +140,10 @@ const updateProduct = async (req, res, next) => {
   }
 };
 
-// ==========================================
-// DELETE: ELIMINAR PRODUCTO
-// ==========================================
-
+// DELETE: eliminar un producto.
 const deleteProduct = async (req, res, next) => {
   try {
-    const deletedProduct = await Product.findByIdAndDelete(
-      req.params.id
-    );
+    const deletedProduct = await Product.findByIdAndDelete(req.params.id);
 
     if (!deletedProduct) {
       return res.status(404).json({
@@ -236,17 +154,13 @@ const deleteProduct = async (req, res, next) => {
 
     res.status(200).json({
       success: true,
-      message: "Café eliminado correctamente",
+      message: "Producto eliminado correctamente",
       data: deletedProduct,
     });
   } catch (error) {
     next(error);
   }
 };
-
-// ==========================================
-// EXPORTAR CONTROLADORES
-// ==========================================
 
 export {
   getAllProducts,
