@@ -2,7 +2,25 @@
 import { randomUUID } from "node:crypto";
 import Product from "../models/Product.js";
 
-// GET: obtener todos los productos con posibilidad de filtrarlos.
+// ==========================================
+// DIAGNÓSTICO DEL MODELO
+// ==========================================
+
+console.log("========== MODELO CARGADO ==========");
+console.log("Controlador:", import.meta.url);
+console.log("Modelo:", Product.modelName);
+
+console.log("REQUISITOS:", {
+  _id: Product.schema.path("_id")?.isRequired,
+  id: Product.schema.path("id")?.isRequired,
+  fecha: Product.schema.path("fecha_creacion.date")?.isRequired,
+  usuario: Product.schema.path("usuario_creador_id")?.isRequired,
+});
+
+// ==========================================
+// GET: OBTENER TODOS LOS PRODUCTOS
+// ==========================================
+
 const getAllProducts = async (req, res, next) => {
   try {
     const filtrosPermitidos = {
@@ -79,7 +97,10 @@ const getAllProducts = async (req, res, next) => {
   }
 };
 
-// GET: buscar un producto por ID.
+// ==========================================
+// GET: BUSCAR PRODUCTO POR ID
+// ==========================================
+
 const getProductById = async (req, res, next) => {
   try {
     const product = await Product.findById(req.params.id);
@@ -100,13 +121,20 @@ const getProductById = async (req, res, next) => {
   }
 };
 
-// POST: crear un producto.
+// ==========================================
+// POST: CREAR PRODUCTO
+// ==========================================
+
 const createProduct = async (req, res, next) => {
   try {
-    // Generamos un identificador único.
+    console.log("========== PRUEBA DE CREACIÓN ==========");
+
+    console.log("Controlador utilizado:", import.meta.url);
+
+    // Generar identificador único
     const identificador = randomUUID();
 
-    // Preparamos los datos del nuevo producto.
+    // Preparar los datos del producto
     const datosProducto = {
       ...req.body,
       _id: identificador,
@@ -116,7 +144,33 @@ const createProduct = async (req, res, next) => {
       },
     };
 
-    // Guardamos el producto en MongoDB.
+    console.log("DATOS RECIBIDOS:", req.body);
+    console.log("DATOS PREPARADOS:", datosProducto);
+
+    // Comprobar los requisitos del modelo
+    const productoTemporal = new Product(datosProducto);
+
+    const errorValidacion = productoTemporal.validateSync();
+
+    console.log("RESULTADO DE VALIDACIÓN:", errorValidacion || "VALIDACIÓN CORRECTA");
+
+    console.log("REQUISITOS ACTUALES:", {
+      _id: Product.schema.path("_id")?.isRequired,
+      id: Product.schema.path("id")?.isRequired,
+      fecha: Product.schema.path("fecha_creacion.date")?.isRequired,
+      usuario: Product.schema.path("usuario_creador_id")?.isRequired,
+    });
+
+    // Si hay errores de validación, devolverlos
+    if (errorValidacion) {
+      return res.status(400).json({
+        success: false,
+        message: "Error de validación del producto",
+        error: errorValidacion.message,
+      });
+    }
+
+    // Guardar en MongoDB
     const newProduct = await Product.create(datosProducto);
 
     res.status(201).json({
@@ -130,7 +184,10 @@ const createProduct = async (req, res, next) => {
   }
 };
 
-// PUT: actualizar un producto.
+// ==========================================
+// PUT: ACTUALIZAR PRODUCTO
+// ==========================================
+
 const updateProduct = async (req, res, next) => {
   try {
     const updatedProduct = await Product.findByIdAndUpdate(
@@ -159,7 +216,10 @@ const updateProduct = async (req, res, next) => {
   }
 };
 
-// DELETE: eliminar un producto.
+// ==========================================
+// DELETE: ELIMINAR PRODUCTO
+// ==========================================
+
 const deleteProduct = async (req, res, next) => {
   try {
     const deletedProduct = await Product.findByIdAndDelete(
@@ -183,7 +243,10 @@ const deleteProduct = async (req, res, next) => {
   }
 };
 
-// Exportamos las funciones.
+// ==========================================
+// EXPORTAR CONTROLADORES
+// ==========================================
+
 export {
   getAllProducts,
   getProductById,
